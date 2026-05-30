@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft AI Assistant Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for premium icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-cube logo-icon"></i>
+                <h1>MINECRAFT <span class="accent-text">AI ASSISTANT</span> <span class="version-tag">v0.2</span></h1>
+            </div>
+            <div id="server-badge" class="server-status-badge disconnected" title="Click to manage server connections">
+                <i class="fa-solid fa-circle-nodes"></i>
+                <span id="server-status-text">DISCONNECTED</span>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+            
+            <!-- Left Column: Chat & Speech Input -->
+            <section class="grid-card chat-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-comment-dots"></i> Command Center</h2>
+                    <span class="pulse-indicator"></span>
+                </div>
+                <div class="chat-container" id="chat-messages">
+                    <div class="chat-bubble system-bubble">
+                        Welcome to Minecraft AI Assistant! Click the mic or type below to send commands.
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <div class="input-row">
+                        <input type="text" id="chat-input" placeholder="Type minecraft instruction (e.g. build a stone wall)..." autocomplete="off">
+                        <button id="send-btn" class="icon-btn send-btn" title="Send text command">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="speech-row">
+                        <button id="mic-btn" class="mic-btn" title="Click to Speak">
+                            <i class="fa-solid fa-microphone"></i>
+                            <span class="mic-text">Hold or Click to Talk</span>
+                        </button>
+                        <div class="voice-wave" id="voice-wave">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Column: Live Player Status & Perception -->
+            <section class="grid-card status-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-gamepad"></i> Player Status</h2>
+                </div>
+                
+                <div class="player-info-container">
+                    <div class="player-avatar-row">
+                        <div class="compass-container">
+                            <div class="compass-dial" id="compass-dial">
+                                <span class="compass-pointer N">N</span>
+                                <span class="compass-pointer E">E</span>
+                                <span class="compass-pointer S">S</span>
+                                <span class="compass-pointer W">W</span>
+                                <div class="compass-needle"></div>
+                            </div>
+                        </div>
+                        <div class="player-text-info">
+                            <div class="info-field">
+                                <span class="label">PLAYER:</span>
+                                <select id="select-player" class="player-select">
+                                    <option value="--">Loading...</option>
+                                </select>
+                            </div>
+                            <div class="info-field">
+                                <span class="label">FACING:</span>
+                                <span class="val accent-teal" id="val-facing">--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coords-display">
+                        <div class="coord-box x-box">
+                            <span class="coord-label">X</span>
+                            <span class="coord-val" id="val-x">0.00</span>
+                        </div>
+                        <div class="coord-box y-box">
+                            <span class="coord-label">Y</span>
+                            <span class="coord-val" id="val-y">0.00</span>
+                        </div>
+                        <div class="coord-box z-box">
+                            <span class="coord-label">Z</span>
+                            <span class="coord-val" id="val-z">0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perception Widget -->
+                <div class="perception-container">
+                    <h3><i class="fa-solid fa-eye"></i> Nearby Blocks (Perception)</h3>
+                    <div class="block-tag-list" id="block-list">
+                        <div class="no-blocks">No blocks scanned yet. Try a command.</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Macros -->
+                <div class="macros-container">
+                    <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Quick Macros</h3>
+                    <div class="macro-buttons-grid">
+                        <button onclick="sendQuickCommand('scan surrounding area')" class="macro-btn">
+                            <i class="fa-solid fa-radar"></i> Scan 5x5
+                        </button>
+                        <button onclick="sendQuickCommand('clear a 5x5x5 area in front of me')" class="macro-btn">
+                            <i class="fa-solid fa-eraser"></i> Clear Front
+                        </button>
+                        <button onclick="sendQuickCommand('build a stone platform of size 5x5 in front of me')" class="macro-btn">
+                            <i class="fa-solid fa-layer-group"></i> Stone Platform
+                        </button>
+                        <button onclick="sendQuickCommand('teleport to spawn')" class="macro-btn">
+                            <i class="fa-solid fa-location-crosshairs"></i> Teleport Spawn
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Code sandbox & Logs -->
+            <section class="grid-card code-card">
+                <div class="card-header">
+                    <h2><i class="fa-solid fa-code"></i> Code & Execution sandbox</h2>
+                </div>
+                
+                <div class="code-box-container">
+                    <div class="code-header">
+                        <span>Python Generated Script</span>
+                        <div class="auto-run-container" title="Automatically execute the generated script in Minecraft">
+                            <label class="switch">
+                                <input type="checkbox" id="auto-run-cb">
+                                <span class="slider round"></span>
+                            </label>
+                            <span class="switch-label">Auto-Run</span>
+                        </div>
+                        <button id="run-code-btn" class="run-btn">
+                            <i class="fa-solid fa-play"></i> RUN SCRIPT
+                        </button>
+                    </div>
+                    <textarea id="code-editor" spellcheck="false" placeholder="# Code will appear here after a Minecraft instruction is processed..."></textarea>
+                </div>
+
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <span><i class="fa-solid fa-terminal"></i> Execution Logs</span>
+                        <span id="execution-badge" class="exec-badge idle">IDLE</span>
+                    </div>
+                    <div class="terminal-body" id="terminal-body">
+                        <div class="terminal-line system-line">[System] Terminal ready...</div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+    </div>
+    
+    <!-- Server Connection Manager Modal -->
+    <div id="connection-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-network-wired"></i> Connection Manager</h2>
+                <button id="close-modal-btn" class="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Status/Error alert banner -->
+                <div id="connection-error-banner" class="modal-alert-banner hidden"></div>
+                
+                <div class="connection-section-grid">
+                    <!-- Panel 1: Connect Form -->
+                    <div class="connection-form-panel">
+                        <h3><i class="fa-solid fa-plug"></i> Minecraft Server</h3>
+                        <div class="form-group">
+                            <label for="server-host">Host IP Address / Domain</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-server"></i>
+                                <input type="text" id="server-host" placeholder="e.g. 10.71.253.223" value="10.71.253.223">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="server-port">FruitJuice Socket Port</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-ethernet"></i>
+                                <input type="number" id="server-port" placeholder="e.g. 4711" value="4711">
+                            </div>
+                        </div>
+                        <button id="connect-submit-btn" class="connect-submit-btn">
+                            <i class="fa-solid fa-link"></i> <span id="connect-btn-text">Connect Server</span>
+                        </button>
+                    </div>
+
+                    <!-- Panel 2: LLM Configuration Form -->
+                    <div class="connection-form-panel">
+                        <h3><i class="fa-solid fa-brain"></i> LLM Configuration</h3>
+                        <div class="form-group">
+                            <label for="llm-api-base">vLLM API Base URL</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-globe"></i>
+                                <input type="text" id="llm-api-base" placeholder="e.g. http://10.71.254.220:8000/v1">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="llm-api-key">API Authorization Key</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-key"></i>
+                                <input type="password" id="llm-api-key" placeholder="api-key-here">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="llm-model">Model Identification</label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-microchip"></i>
+                                <input type="text" id="llm-model" placeholder="e.g. qwen-3.x-moe">
+                            </div>
+                        </div>
+                        <button id="llm-submit-btn" class="llm-submit-btn">
+                            <i class="fa-solid fa-floppy-disk"></i> <span id="llm-btn-text">Save LLM Config</span>
+                        </button>
+                    </div>
+
+                    <!-- Panel 3: Connection History -->
+                    <div class="connection-history-panel">
+                        <h3><i class="fa-solid fa-clock-rotate-left"></i> History</h3>
+                        <div id="connection-history-list" class="connection-history-list">
+                            <div class="no-history">No connection history yet.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Files -->
+    <script src="script.js"></script>
+</body>
+</html>
